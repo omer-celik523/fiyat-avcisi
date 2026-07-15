@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiyat Avcısı | Ürün Arama Motoru</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Premium Koyu Tema Özelleştirmeleri */
+        body { 
+            background-color: #0B0F19; 
+            color: #E2E8F0; 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .glass-header { 
+            background: rgba(15, 23, 42, 0.85); 
+            backdrop-filter: blur(12px); 
+            border-bottom: 1px solid #1E293B; 
+        }
+        .search-input { 
+            background: #1E293B; 
+            border: 1px solid #334155; 
+            color: #F8FAFC; 
+            transition: all 0.3s ease; 
+        }
+        .search-input:focus { 
+            border-color: #6366F1; 
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15); 
+            outline: none; 
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%); 
+            color: white; 
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover { 
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5); 
+        }
+        .card { 
+            background: #111827; 
+            border: 1px solid #1F2937; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .card:hover { 
+            border-color: #4F46E5; 
+            transform: translateY(-4px); 
+            box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(79, 70, 229, 0.2); 
+        }
+        
+        /* Mağaza Tab (Sekme) Tasarımı */
+        .store-pill { 
+            background: #1E293B; 
+            border: 1px solid #334155; 
+            border-radius: 999px; 
+            padding: 0.5rem 1.25rem; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            white-space: nowrap; 
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .store-pill:hover { 
+            background: #2D3748; 
+            border-color: #4B5563; 
+        }
+        .store-pill.active { 
+            background: rgba(79, 70, 229, 0.15); 
+            border-color: #6366F1; 
+            color: #E0E7FF; 
+            box-shadow: inset 0 0 10px rgba(79, 70, 229, 0.1);
+        }
+        .store-pill.active .badge {
+            background: #6366F1;
+            color: white;
+        }
+
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0B0F19; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        .loader { 
+            border-top-color: #6366F1; 
+            border-right-color: rgba(99, 102, 241, 0.2);
+            border-bottom-color: rgba(99, 102, 241, 0.2);
+            border-left-color: rgba(99, 102, 241, 0.2);
+            animation: spinner 1s linear infinite; 
+        }
+        @keyframes spinner { 100% { transform: rotate(360deg); } }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="glass-header sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                
+                <!-- Logo -->
+                <div class="flex items-center gap-4">
+                    <div class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-3.5 rounded-xl shadow-lg">
+                        <i class="fa-solid fa-microchip text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white tracking-tight">Fiyat<span class="text-indigo-400">Avcısı</span></h1>
+                        <p class="text-xs text-slate-400 font-medium tracking-widest uppercase mt-0.5">Ürün Arama Motoru</p>
+                    </div>
+                </div>
+
+                <!-- Arama Çubuğu -->
+                <div class="w-full md:w-1/2 relative">
+                    <input type="text" id="searchInput" 
+                        class="search-input w-full pl-12 pr-32 py-4 rounded-2xl text-lg font-medium placeholder:text-slate-500" 
+                        placeholder="Ürün adı giriniz (Ör:ton balığı, iphone 17)"
+                        onkeypress="handleKeyPress(event)">
+                    <i class="fa-solid fa-magnifying-glass absolute left-5 top-1/2 transform -translate-y-1/2 text-slate-400 text-lg"></i>
+                    <button onclick="searchProducts()" 
+                        class="btn-primary absolute right-2 top-2 bottom-2 px-6 rounded-xl font-semibold tracking-wide">
+                        Ara
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ana İçerik -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Yükleniyor -->
+        <div id="loadingState" class="hidden flex flex-col items-center justify-center py-32 fade-in">
+            <div class="loader rounded-full border-4 h-16 w-16 mb-6"></div>
+            <h2 class="text-2xl font-bold text-white mb-2">Ürün Aranıyor...</h2>
+            <p class="text-slate-400 text-center max-w-md">Lütfen bekleyiniz 😊</p>
+        </div>
+
+        <!-- Hata -->
+        <div id="errorState" class="hidden text-center py-32 fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-900/30 border border-red-500/30 text-red-400 mb-6">
+                <i class="fa-solid fa-triangle-exclamation text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-2">Sistem Hatası</h2>
+            <p id="errorMessage" class="text-slate-400">Bağlantı kurulamadı.</p>
+        </div>
+
+        <!-- YENİ: Mağaza Tab Navigasyonu (Başlangıçta Gizli) -->
+        <div id="storeNavContainer" class="hidden mb-10 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm uppercase tracking-widest text-slate-400 font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-network-wired text-indigo-400"></i> Bağlantı Kurulan Mağazalar
+                </h3>
+            </div>
+            <!-- Mağaza Hapları (Pills) Buraya Gelecek -->
+            <div id="storeNav" class="flex gap-3 overflow-x-auto pb-4 pt-1 px-1"></div>
+        </div>
+
+        <!-- Sonuç Konteyneri -->
+        <div id="resultsContainer"></div>
+
+    </main>
+
+    <script>function handleKeyPress(e) {
+            if (e.key === 'Enter') searchProducts(false);
+        }
+
+        // Parametre varsayılan olarak "false". Butona basılırsa "true" gelecek.
+        async function searchProducts(forceLive = false) {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return;
+
+            const loadingState = document.getElementById('loadingState');
+            const errorState = document.getElementById('errorState');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const storeNavContainer = document.getElementById('storeNavContainer');
+
+            // Eğer canlı tarama zorlandıysa, loading yazısını değiştir!
+            if(forceLive) {
+                loadingState.innerHTML = `
+                    <div class="loader rounded-full border-4 h-16 w-16 mb-6 mx-auto"></div>
+                    <h2 class="text-2xl font-bold text-indigo-400 mb-2">Canlı Tarama Başlatıldı!</h2>
+                    <p class="text-slate-400 text-center max-w-md mx-auto">Anlık olarak tüm internette derinlemesine tarama yapıyor, lütfen hatta kalın.</p>
+                `;
+            } else {
+                loadingState.innerHTML = `
+                    <div class="loader rounded-full border-4 h-16 w-16 mb-6 mx-auto"></div>
+                    <h2 class="text-2xl font-bold text-white mb-2">Arama Yapılıyor...</h2>
+                    <p class="text-slate-400 text-center max-w-md mx-auto">Lütfen Bekleyiniz 😊</p>
+                `;
+            }
+
+            loadingState.classList.remove('hidden');
+            errorState.classList.add('hidden');
+            storeNavContainer.classList.add('hidden');
+            resultsContainer.innerHTML = '';
+
+            try {
+                // Backend'e force_live parametresini yolluyoruz!
+                const response = await fetch(`/api/search?query=${encodeURIComponent(query)}&force_live=${forceLive}`);
+                if (!response.ok) throw new Error('API bağlantısı reddedildi.');
+                const data = await response.json();
+                
+                loadingState.classList.add('hidden');
+
+                if (Object.keys(data).length === 0) {
+                    resultsContainer.innerHTML = `
+                        <div class="text-center py-32 fade-in">
+                            <i class="fa-solid fa-radar text-6xl text-slate-600 mb-6"></i>
+                            <h2 class="text-2xl font-bold text-slate-300">Radarda Sonuç Yok</h2>
+                            <p class="text-slate-500 mt-2">Bu kelimeyle eşleşen bir ürün bulunamadı.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                renderResults(data);
+
+            } catch (error) {
+                loadingState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                document.getElementById('errorMessage').innerText = error.message;
+            }
+        }
+
+        function renderResults(data) {
+            const storeNav = document.getElementById('storeNav');
+            const container = document.getElementById('resultsContainer');
+            const navContainer = document.getElementById('storeNavContainer');
+
+            storeNav.innerHTML = '';
+            
+            // 🔥 HARİKA DOKUNUŞ: Sonuçların en tepesine "Zorla Canlı Tara" paneli ekleniyor!
+            container.innerHTML = `
+                <div class="flex flex-col md:flex-row justify-between items-center bg-gradient-to-r from-slate-800 to-slate-900 p-6 rounded-2xl border border-slate-700 mb-8 shadow-lg fade-in">
+                    <div class="mb-4 md:mb-0">
+                        <h3 class="text-white font-bold text-lg">Sonuçlardan Memnun Değilmisin?</h3>
+                        <p class="text-slate-400 text-sm mt-1">İnterneti canlı tarayarak en güncel verileri elde edebilirsiniz</p>
+                    </div>
+                    <button onclick="searchProducts(true)" class="btn-primary px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2 shadow-indigo-500/20">
+                        <i class="fa-solid fa-robot text-lg"></i> İnterneti Canlı Tara
+                    </button>
+                </div>
+            `;
+            
+            navContainer.classList.remove('hidden');
+
+            let isFirst = true;
+
+            for (const [storeName, storeData] of Object.entries(data)) {
+                const safeStoreId = storeName.replace(/[^a-zA-Z0-9]/g, '');
+
+                const btn = document.createElement('button');
+                btn.className = `store-pill text-sm font-medium ${isFirst ? 'active' : 'text-slate-400'}`;
+                btn.onclick = () => switchTab(safeStoreId);
+                btn.dataset.target = safeStoreId;
+                btn.innerHTML = `
+                    ${storeName} 
+                    <span class="badge bg-slate-700 text-slate-300 text-xs px-2.5 py-0.5 rounded-full transition-colors">${storeData.count}</span>
+                `;
+                storeNav.appendChild(btn);
+
+                let storeHTML = `
+                    <div id="section-${safeStoreId}" class="store-section ${isFirst ? 'block fade-in' : 'hidden'}">
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+                            <h2 class="text-xl md:text-2xl font-bold text-white flex items-center gap-3">
+                                ${storeName} Rafı
+                            </h2>
+                            <a href="${storeData.direct_search_url}" target="_blank" class="text-indigo-400 hover:text-indigo-300 font-semibold text-sm flex items-center gap-2 transition-colors">
+                                Canlı Sitede Aç <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                            </a>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                `;
+
+                storeData.products.forEach(product => {
+                    storeHTML += `
+                        <a href="${product.url}" target="_blank" class="card group flex flex-col rounded-2xl p-5">
+                            <div class="flex-grow">
+                                <h3 class="text-slate-300 font-medium mb-3 group-hover:text-indigo-300 transition-colors line-clamp-3 leading-snug">
+                                    ${product.name}
+                                </h3>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-800 group-hover:border-indigo-900/50 flex justify-between items-end">
+                                <div>
+                                    <p class="text-2xl font-black text-white group-hover:text-indigo-400 transition-colors">
+                                        ${product.price} <span class="text-sm text-slate-500 font-medium">${product.currency}</span>
+                                    </p>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center group-hover:bg-indigo-600 transition-colors">
+                                    <i class="fa-solid fa-chevron-right text-slate-400 group-hover:text-white text-xs"></i>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                });
+
+                storeHTML += `</div></div>`;
+                container.innerHTML += storeHTML;
+
+                isFirst = false;
+            }
+        }
+
+        function switchTab(targetId) {
+            document.querySelectorAll('.store-pill').forEach(btn => {
+                if (btn.dataset.target === targetId) {
+                    btn.classList.add('active');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('active');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+
+            document.querySelectorAll('.store-section').forEach(section => {
+                if (section.id === `section-${targetId}`) {
+                    section.classList.remove('hidden');
+                    section.classList.add('block', 'fade-in');
+                } else {
+                    section.classList.remove('block', 'fade-in');
+                    section.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
