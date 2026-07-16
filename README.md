@@ -10,7 +10,7 @@
 ## 🏗️ Sistem Mimarisi ve Özellikler
 
 - **⚡ Asenkron Scraper Ordusu:** `asyncio` ve `Playwright` kullanılarak aynı anda 19 farklı hedefe istek atılır. Bekleme süreleri minimize edilmiştir.
-- **🧠 Akıllı SQL Önbellekleme (Cache):** `SQLAlchemy` ile entegre SQLite veritabanı. Aramalar 12 saat boyunca önbellekte tutulur, veri taze ise botlar çalıştırılmaz ve sonuçlar milisaniyeler içinde sunulur.
+- **🧠 Akıllı SQL Önbellekleme (Cache):** `SQLAlchemy` ile entegre SQLite veritabanı. Aramalar 3 saat boyunca önbellekte tutulur, veri taze ise botlar çalıştırılmaz ve sonuçlar milisaniyeler içinde sunulur.
 - **🔄 Hibrit Arama Kontrolü:** Önbellekteki veriyi atlayıp tüm interneti anlık olarak sıfırdan taramaya zorlayan "Canlı Tarama" (Force Live) bypass parametresi.
 - **🛡️ Merkezi Gümrük Kapısı:** Aranan ana kelimenin kökünü analiz edip, aksesuar (kılıf, kablo vb.) gibi alakasız ürünleri filtreleyen özel normalizasyon algoritması.
 - **🐳 Container Mimarisi:** Tüm proje, tarayıcı bağımlılıklarıyla birlikte tek bir `Dockerfile` içinde izole edilmiş ve canlıya alınmaya (deployment) hazır hale getirilmiştir.
